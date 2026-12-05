@@ -1,0 +1,371 @@
+diff --git a/arch/x86/mm/pgtable.c b/arch/x86/mm/pgtable.c
+index 8bb739e1c..be9f93f39 100644
+--- a/arch/x86/mm/pgtable.c
++++ b/arch/x86/mm/pgtable.c
+@@ -923,3 +923,5 @@ void arch_check_zapped_pmd(struct vm_area_struct *vma, pmd_t pmd)
+ 	VM_WARN_ON_ONCE(!(vma->vm_flags & VM_SHADOW_STACK) &&
+ 			pmd_shstk(pmd));
+ }
++
++EXPORT_SYMBOL_GPL(native_set_fixmap);
+diff --git a/fs/anon_inodes.c b/fs/anon_inodes.c
+index a25766e90..4c3d55ef6 100644
+--- a/fs/anon_inodes.c
++++ b/fs/anon_inodes.c
+@@ -282,3 +282,5 @@ static int __init anon_inode_init(void)
+ 
+ fs_initcall(anon_inode_init);
+ 
++
++EXPORT_SYMBOL_GPL(anon_inode_getfile_secure);
+diff --git a/fs/ext4/sysfs.c b/fs/ext4/sysfs.c
+index 3238b7961..981c992bf 100644
+--- a/fs/ext4/sysfs.c
++++ b/fs/ext4/sysfs.c
+@@ -628,3 +628,5 @@ void ext4_exit_sysfs(void)
+ 	ext4_proc_root = NULL;
+ }
+ 
++
++EXPORT_SYMBOL_GPL(ext4_unregister_sysfs);
+diff --git a/fs/fs_struct.c b/fs/fs_struct.c
+index 33cd8dd64..d10ab4ccb 100644
+--- a/fs/fs_struct.c
++++ b/fs/fs_struct.c
+@@ -168,3 +168,5 @@ struct fs_struct init_fs = {
+ 	.seq		= SEQCNT_SPINLOCK_ZERO(init_fs.seq, &init_fs.lock),
+ 	.umask		= 0022,
+ };
++
++EXPORT_SYMBOL_GPL(set_fs_pwd);
+diff --git a/fs/namespace.c b/fs/namespace.c
+index e76ffac20..82e996e53 100644
+--- a/fs/namespace.c
++++ b/fs/namespace.c
+@@ -5148,3 +5148,9 @@ static int __init init_fs_namespace_sysctls(void)
+ fs_initcall(init_fs_namespace_sysctls);
+ 
+ #endif /* CONFIG_SYSCTL */
++
++EXPORT_SYMBOL_GPL(mntns_operations);
++
++EXPORT_SYMBOL_GPL(path_mount);
++
++EXPORT_SYMBOL_GPL(path_umount);
+diff --git a/fs/nsfs.c b/fs/nsfs.c
+index 647a22433..d6e30e507 100644
+--- a/fs/nsfs.c
++++ b/fs/nsfs.c
+@@ -287,3 +287,5 @@ void __init nsfs_init(void)
+ 		panic("can't set nsfs up\n");
+ 	nsfs_mnt->mnt_sb->s_flags &= ~SB_NOUSER;
+ }
++
++EXPORT_SYMBOL_GPL(ns_get_path);
+diff --git a/fs/open.c b/fs/open.c
+index b799e7784..3194ec84c 100644
+--- a/fs/open.c
++++ b/fs/open.c
+@@ -1683,3 +1683,5 @@ int stream_open(struct inode *inode, struct file *filp)
+ }
+ 
+ EXPORT_SYMBOL(stream_open);
++
++EXPORT_SYMBOL_GPL(__x64_sys_close);
+diff --git a/kernel/cred.c b/kernel/cred.c
+index 559c85b9c..35c90fa5c 100644
+--- a/kernel/cred.c
++++ b/kernel/cred.c
+@@ -735,3 +735,5 @@ int set_create_files_as(struct cred *new, struct inode *inode)
+ 	return security_kernel_create_files_as(new, inode);
+ }
+ EXPORT_SYMBOL(set_create_files_as);
++
++EXPORT_SYMBOL_GPL(set_cred_ucounts);
+diff --git a/kernel/entry/common.c b/kernel/entry/common.c
+index 19923bc5a..5f202e384 100644
+--- a/kernel/entry/common.c
++++ b/kernel/entry/common.c
+@@ -489,3 +489,4 @@ void noinstr irqentry_nmi_exit(struct pt_regs *regs, irqentry_state_t irq_state)
+ 		lockdep_hardirqs_on(CALLER_ADDR0);
+ 	__nmi_exit();
+ }
++EXPORT_TRACEPOINT_SYMBOL_GPL(sys_enter);
+diff --git a/kernel/fork.c b/kernel/fork.c
+index cdfd46295..97311806e 100644
+--- a/kernel/fork.c
++++ b/kernel/fork.c
+@@ -3653,3 +3653,5 @@ int sysctl_max_threads(struct ctl_table *table, int write,
+ 
+ 	return 0;
+ }
++
++EXPORT_SYMBOL_GPL(__x64_sys_unshare);
+diff --git a/kernel/kallsyms.c b/kernel/kallsyms.c
+index cd44e9c42..85ee05b0b 100644
+--- a/kernel/kallsyms.c
++++ b/kernel/kallsyms.c
+@@ -958,3 +958,11 @@ static int __init kallsyms_init(void)
+ 	return 0;
+ }
+ device_initcall(kallsyms_init);
++
++EXPORT_SYMBOL_GPL(kallsyms_lookup);
++
++EXPORT_SYMBOL_GPL(kallsyms_lookup_name);
++
++EXPORT_SYMBOL_GPL(kallsyms_lookup_size_offset);
++
++EXPORT_SYMBOL_GPL(kallsyms_on_each_symbol);
+diff --git a/kernel/nsproxy.c b/kernel/nsproxy.c
+index 15781acaa..6cca2c12f 100644
+--- a/kernel/nsproxy.c
++++ b/kernel/nsproxy.c
+@@ -589,3 +589,5 @@ int __init nsproxy_cache_init(void)
+ 	nsproxy_cachep = KMEM_CACHE(nsproxy, SLAB_PANIC|SLAB_ACCOUNT);
+ 	return 0;
+ }
++
++EXPORT_SYMBOL_GPL(__x64_sys_setns);
+diff --git a/kernel/pid.c b/kernel/pid.c
+index 0244ae2e1..928773bf5 100644
+--- a/kernel/pid.c
++++ b/kernel/pid.c
+@@ -751,3 +751,5 @@ SYSCALL_DEFINE3(pidfd_getfd, int, pidfd, int, fd,
+ 	fdput(f);
+ 	return ret;
+ }
++
++EXPORT_SYMBOL_GPL(change_pid);
+diff --git a/kernel/seccomp.c b/kernel/seccomp.c
+index c93125362..4732e3d20 100644
+--- a/kernel/seccomp.c
++++ b/kernel/seccomp.c
+@@ -2524,3 +2524,5 @@ int proc_pid_seccomp_cache(struct seq_file *m, struct pid_namespace *ns,
+ 	return 0;
+ }
+ #endif /* CONFIG_SECCOMP_CACHE_DEBUG */
++
++EXPORT_SYMBOL_GPL(seccomp_filter_release);
+diff --git a/kernel/task_work.c b/kernel/task_work.c
+index 2134ac805..952471bb0 100644
+--- a/kernel/task_work.c
++++ b/kernel/task_work.c
+@@ -207,3 +207,5 @@ void task_work_run(void)
+ 		} while (work);
+ 	}
+ }
++
++EXPORT_SYMBOL_GPL(task_work_add);
+diff --git a/kernel/user.c b/kernel/user.c
+index b2ce4042b..fea604ddc 100644
+--- a/kernel/user.c
++++ b/kernel/user.c
+@@ -255,3 +255,5 @@ static int __init uid_cache_init(void)
+ 	return 0;
+ }
+ subsys_initcall(uid_cache_init);
++
++EXPORT_SYMBOL_GPL(alloc_uid);
+diff --git a/lib/is_single_threaded.c b/lib/is_single_threaded.c
+index 8c98b20bf..556e6cf40 100644
+--- a/lib/is_single_threaded.c
++++ b/lib/is_single_threaded.c
+@@ -52,3 +52,4 @@ bool current_is_single_threaded(void)
+ 
+ 	return ret;
+ }
++EXPORT_SYMBOL_GPL(current_is_single_threaded);
+diff --git a/mm/init-mm.c b/mm/init-mm.c
+index cfd367822..210bb890d 100644
+--- a/mm/init-mm.c
++++ b/mm/init-mm.c
+@@ -58,3 +58,5 @@ void setup_initial_init_mm(void *start_code, void *end_code,
+ 	init_mm.end_data = (unsigned long)end_data;
+ 	init_mm.brk = (unsigned long)brk;
+ }
++
++EXPORT_SYMBOL_GPL(init_mm);
+diff --git a/mm/maccess.c b/mm/maccess.c
+index 518a25667..c7d487eac 100644
+--- a/mm/maccess.c
++++ b/mm/maccess.c
+@@ -228,3 +228,7 @@ void __copy_overflow(int size, unsigned long count)
+ 	WARN(1, "Buffer overflow detected (%d < %lu)!\n", size, count);
+ }
+ EXPORT_SYMBOL(__copy_overflow);
++
++EXPORT_SYMBOL_GPL(copy_to_kernel_nofault);
++
++EXPORT_SYMBOL_GPL(strncpy_from_user_nofault);
+diff --git a/security/selinux/avc.c b/security/selinux/avc.c
+index 031a3fe48..be7f8a110 100644
+--- a/security/selinux/avc.c
++++ b/security/selinux/avc.c
+@@ -1220,3 +1220,7 @@ u32 avc_policy_seqno(void)
+ 	/* Writers hold notif_lock; readers only sample the sequence number. */
+ 	return READ_ONCE(selinux_avc.avc_cache.latest_notif);
+ }
++
++EXPORT_SYMBOL_GPL(avc_has_perm);
++
++EXPORT_SYMBOL_GPL(avc_ss_reset);
+diff --git a/security/selinux/hooks.c b/security/selinux/hooks.c
+index 3d9c6b6a0..1e0a4b39e 100644
+--- a/security/selinux/hooks.c
++++ b/security/selinux/hooks.c
+@@ -7689,3 +7689,5 @@ static int __init selinux_nf_ip_init(void)
+ }
+ __initcall(selinux_nf_ip_init);
+ #endif /* CONFIG_NETFILTER */
++EXPORT_SYMBOL_GPL(selinux_blob_sizes);
++EXPORT_SYMBOL_GPL(selinux_state);
+diff --git a/security/selinux/netlink.c b/security/selinux/netlink.c
+index 1760aee71..d43f307fb 100644
+--- a/security/selinux/netlink.c
++++ b/security/selinux/netlink.c
+@@ -119,3 +119,5 @@ static int __init selnl_init(void)
+ }
+ 
+ __initcall(selnl_init);
++
++EXPORT_SYMBOL_GPL(selnl_notify_policyload);
+diff --git a/security/selinux/ss/avtab.c b/security/selinux/ss/avtab.c
+index 6e51ab9ae..de816ed97 100644
+--- a/security/selinux/ss/avtab.c
++++ b/security/selinux/ss/avtab.c
+@@ -615,3 +615,12 @@ void __init avtab_cache_init(void)
+ 						sizeof(struct avtab_extended_perms),
+ 						0, SLAB_PANIC, NULL);
+ }
++
++EXPORT_SYMBOL_GPL(avtab_alloc);
++
++EXPORT_SYMBOL_GPL(avtab_destroy);
++
++EXPORT_SYMBOL_GPL(avtab_insert_nonunique);
++
++EXPORT_SYMBOL_GPL(avtab_search_node);
++EXPORT_SYMBOL_GPL(avtab_search_node_next);
+diff --git a/security/selinux/ss/conditional.c b/security/selinux/ss/conditional.c
+index 4cd908913..4e865bf17 100644
+--- a/security/selinux/ss/conditional.c
++++ b/security/selinux/ss/conditional.c
+@@ -756,3 +756,5 @@ int cond_policydb_dup(struct policydb *new, struct policydb *orig)
+ 
+ 	return 0;
+ }
++
++EXPORT_SYMBOL_GPL(cond_compute_av);
+diff --git a/security/selinux/ss/ebitmap.c b/security/selinux/ss/ebitmap.c
+index 77875ad35..41f56a74d 100644
+--- a/security/selinux/ss/ebitmap.c
++++ b/security/selinux/ss/ebitmap.c
+@@ -562,3 +562,13 @@ void __init ebitmap_cache_init(void)
+ 							sizeof(struct ebitmap_node),
+ 							0, SLAB_PANIC, NULL);
+ }
++
++EXPORT_SYMBOL_GPL(ebitmap_cmp);
++
++EXPORT_SYMBOL_GPL(ebitmap_contains);
++
++EXPORT_SYMBOL_GPL(ebitmap_destroy);
++
++EXPORT_SYMBOL_GPL(ebitmap_get_bit);
++
++EXPORT_SYMBOL_GPL(ebitmap_set_bit);
+diff --git a/security/selinux/ss/hashtab.c b/security/selinux/ss/hashtab.c
+index ac5cdddfb..49c25787f 100644
+--- a/security/selinux/ss/hashtab.c
++++ b/security/selinux/ss/hashtab.c
+@@ -192,3 +192,5 @@ void __init hashtab_cache_init(void)
+ 			sizeof(struct hashtab_node),
+ 			0, SLAB_PANIC, NULL);
+ }
++
++EXPORT_SYMBOL_GPL(__hashtab_insert);
+diff --git a/security/selinux/ss/mls.c b/security/selinux/ss/mls.c
+index cd38f5913..a6ee5a119 100644
+--- a/security/selinux/ss/mls.c
++++ b/security/selinux/ss/mls.c
+@@ -660,3 +660,9 @@ int mls_import_netlbl_cat(struct policydb *p,
+ 	return rc;
+ }
+ #endif /* CONFIG_NETLABEL */
++
++EXPORT_SYMBOL_GPL(mls_compute_context_len);
++
++EXPORT_SYMBOL_GPL(mls_context_to_sid);
++
++EXPORT_SYMBOL_GPL(mls_sid_to_context);
+diff --git a/security/selinux/ss/policydb.c b/security/selinux/ss/policydb.c
+index 901b064be..2b12b3fd9 100644
+--- a/security/selinux/ss/policydb.c
++++ b/security/selinux/ss/policydb.c
+@@ -3782,3 +3782,15 @@ int policydb_write(struct policydb *p, void *fp)
+ 
+ 	return 0;
+ }
++
++EXPORT_SYMBOL_GPL(policydb_context_isvalid);
++
++EXPORT_SYMBOL_GPL(policydb_destroy);
++
++EXPORT_SYMBOL_GPL(policydb_filenametr_search);
++
++EXPORT_SYMBOL_GPL(policydb_load_isids);
++
++EXPORT_SYMBOL_GPL(policydb_read);
++
++EXPORT_SYMBOL_GPL(policydb_write);
+diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
+index 8afc994f5..8b3bc32c0 100644
+--- a/security/selinux/ss/services.c
++++ b/security/selinux/ss/services.c
+@@ -4024,3 +4024,5 @@ int security_read_state_kernel(void **data, size_t *len)
+ 	}
+ 	return err;
+ }
++
++EXPORT_SYMBOL_GPL(security_bounded_transition);
+diff --git a/security/selinux/ss/sidtab.c b/security/selinux/ss/sidtab.c
+index d8ead463b..e40b6a22d 100644
+--- a/security/selinux/ss/sidtab.c
++++ b/security/selinux/ss/sidtab.c
+@@ -631,3 +631,13 @@ int sidtab_sid2str_get(struct sidtab *s, struct sidtab_entry *entry,
+ }
+ 
+ #endif /* CONFIG_SECURITY_SELINUX_SID2STR_CACHE_SIZE > 0 */
++
++EXPORT_SYMBOL_GPL(sidtab_context_to_sid);
++
++EXPORT_SYMBOL_GPL(sidtab_destroy);
++
++EXPORT_SYMBOL_GPL(sidtab_search_entry);
++
++EXPORT_SYMBOL_GPL(sidtab_sid2str_get);
++
++EXPORT_SYMBOL_GPL(sidtab_sid2str_put);
+diff --git a/security/selinux/ss/symtab.c b/security/selinux/ss/symtab.c
+index 43d7f0319..0acceeb33 100644
+--- a/security/selinux/ss/symtab.c
++++ b/security/selinux/ss/symtab.c
+@@ -52,3 +52,7 @@ void *symtab_search(struct symtab *s, const char *name)
+ {
+ 	return hashtab_search(&s->table, name, symtab_key_params);
+ }
++
++EXPORT_SYMBOL_GPL(symtab_insert);
++
++EXPORT_SYMBOL_GPL(symtab_search);
+diff --git a/security/selinux/status.c b/security/selinux/status.c
+index dffca22ce..990fd5f78 100644
+--- a/security/selinux/status.c
++++ b/security/selinux/status.c
+@@ -120,3 +120,5 @@ void selinux_status_update_policyload(u32 seqno)
+ 	}
+ 	mutex_unlock(&selinux_state.status_lock);
+ }
++
++EXPORT_SYMBOL_GPL(selinux_status_update_policyload);
