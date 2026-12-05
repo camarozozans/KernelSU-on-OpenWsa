@@ -1,13 +1,12 @@
-# WSA KernelSU LKM 构建记录
+# WSA KernelSU LKM 构建
 
 ## 1. 背景
 
 - 目标：在 WSA（Windows Subsystem for Android）6.6.162 内核上构建 KernelSU LKM（`kernelsu.ko`）
-- 内核源码：`https://android.googlesource.com/kernel/common`，`fetch --depth 1 824580839cbc0d47e64dd2bbdef66590a57ef92d`（android15-6.6-lts）
-- 内核配置：从 WSA 运行时实例提取的 `.config`（随源码一同提供）
+- 内核源码：[OpenWsa-Kernel](https://github.com/camarozozans/OpenWsa-Kernel)
 - KernelSU：`tiann/KernelSU` @ `4fa3fc72`
 - 构建环境：WSL2 Ubuntu，GCC 13.3.0，内核树本地构建（非交叉编译）
-- 仓库状态：内核树含"导出符号"补丁（32 文件）；KernelSU 保持原样
+- 仓库状态：内核树含"导出符号"补丁；KernelSU 保持原样
 
 ## 2. 问题：modpost 未导出符号
 
@@ -24,70 +23,7 @@ ERROR: modpost: "sidtab_destroy" [KernelSU/kernel/kernelsu.ko] undefined!
 
 ## 3. 未导出符号列表
 
-共 60 个符号，全部需要为 KernelSU LKM 导出（详见 `reports/exported-symbols.txt`）：
-
-| 符号 | 来源文件 |
-|---|---|
-| `native_set_fixmap` | arch/x86/mm/pgtable.c |
-| `anon_inode_getfile_secure` | fs/anon_inodes.c |
-| `ext4_unregister_sysfs` | fs/ext4/sysfs.c |
-| `set_fs_pwd` | fs/fs_struct.c |
-| `mntns_operations` | fs/namespace.c |
-| `path_mount` | fs/namespace.c |
-| `path_umount` | fs/namespace.c |
-| `ns_get_path` | fs/nsfs.c |
-| `__x64_sys_close` | fs/open.c |
-| `set_cred_ucounts` | kernel/cred.c |
-| `__tracepoint_sys_enter` | kernel/entry/common.c |
-| `__x64_sys_unshare` | kernel/fork.c |
-| `kallsyms_lookup` | kernel/kallsyms.c |
-| `kallsyms_lookup_name` | kernel/kallsyms.c |
-| `kallsyms_lookup_size_offset` | kernel/kallsyms.c |
-| `kallsyms_on_each_symbol` | kernel/kallsyms.c |
-| `__x64_sys_setns` | kernel/nsproxy.c |
-| `change_pid` | kernel/pid.c |
-| `seccomp_filter_release` | kernel/seccomp.c |
-| `task_work_add` | kernel/task_work.c |
-| `alloc_uid` | kernel/user.c |
-| `current_is_single_threaded` | lib/is_single_threaded.c |
-| `init_mm` | mm/init-mm.c |
-| `copy_to_kernel_nofault` | mm/maccess.c |
-| `strncpy_from_user_nofault` | mm/maccess.c |
-| `avc_has_perm` | security/selinux/avc.c |
-| `avc_ss_reset` | security/selinux/avc.c |
-| `selinux_blob_sizes` | security/selinux/hooks.c |
-| `selinux_state` | security/selinux/hooks.c |
-| `selnl_notify_policyload` | security/selinux/netlink.c |
-| `avtab_alloc` | security/selinux/ss/avtab.c |
-| `avtab_destroy` | security/selinux/ss/avtab.c |
-| `avtab_insert_nonunique` | security/selinux/ss/avtab.c |
-| `avtab_search_node` | security/selinux/ss/avtab.c |
-| `avtab_search_node_next` | security/selinux/ss/avtab.c |
-| `cond_compute_av` | security/selinux/ss/conditional.c |
-| `ebitmap_cmp` | security/selinux/ss/ebitmap.c |
-| `ebitmap_contains` | security/selinux/ss/ebitmap.c |
-| `ebitmap_destroy` | security/selinux/ss/ebitmap.c |
-| `ebitmap_get_bit` | security/selinux/ss/ebitmap.c |
-| `ebitmap_set_bit` | security/selinux/ss/ebitmap.c |
-| `__hashtab_insert` | security/selinux/ss/hashtab.c |
-| `mls_compute_context_len` | security/selinux/ss/mls.c |
-| `mls_context_to_sid` | security/selinux/ss/mls.c |
-| `mls_sid_to_context` | security/selinux/ss/mls.c |
-| `policydb_context_isvalid` | security/selinux/ss/policydb.c |
-| `policydb_destroy` | security/selinux/ss/policydb.c |
-| `policydb_filenametr_search` | security/selinux/ss/policydb.c |
-| `policydb_load_isids` | security/selinux/ss/policydb.c |
-| `policydb_read` | security/selinux/ss/policydb.c |
-| `policydb_write` | security/selinux/ss/policydb.c |
-| `security_bounded_transition` | security/selinux/ss/services.c |
-| `sidtab_context_to_sid` | security/selinux/ss/sidtab.c |
-| `sidtab_destroy` | security/selinux/ss/sidtab.c |
-| `sidtab_search_entry` | security/selinux/ss/sidtab.c |
-| `sidtab_sid2str_get` | security/selinux/ss/sidtab.c |
-| `sidtab_sid2str_put` | security/selinux/ss/sidtab.c |
-| `symtab_insert` | security/selinux/ss/symtab.c |
-| `symtab_search` | security/selinux/ss/symtab.c |
-| `selinux_status_update_policyload` | security/selinux/status.c |
+共 60 个符号，全部需要为 KernelSU LKM 导出（详见 [reports/exported-symbols.txt](reports/exported-symbols.txt)）：
 
 ### 生成方法
 
@@ -116,7 +52,7 @@ comm -23 "$REPORT_DIR/required.txt" "$REPORT_DIR/exported.txt" > "$REPORT_DIR/un
 
 ## 4. 导出符号补丁
 
-- 32 个文件，60 个符号，全部使用 `EXPORT_SYMBOL_GPL`（tracepoint 用 `EXPORT_TRACEPOINT_SYMBOL_GPL`）
+- 全部使用 `EXPORT_SYMBOL_GPL`（tracepoint 用 `EXPORT_TRACEPOINT_SYMBOL_GPL`）
 - 补丁文件：`reports/kernel-export-symbols.patch`（相对 `824580839...` 生成）
 - 应用方式：
 
@@ -130,7 +66,7 @@ git apply ../reports/kernel-export-symbols.patch
 ## 5. 编译内核
 
 ```bash
-# 源码（与 WSA 内核同基线）
+# 源码
 git fetch --depth 1 https://android.googlesource.com/kernel/common 824580839cbc0d47e64dd2bbdef66590a57ef92d
 
 # .config 从 WSA 运行时实例提取后放入内核树根目录
@@ -148,13 +84,13 @@ make -j3
 cd KernelSU/kernel
 make -C ../../OpenWsa-Kernel \
   M=$PWD src=$PWD \
-  modules CONFIG_KSU=m CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER=y -j2
+  modules CONFIG_KSU=m CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER=y -j$(nproc)
 ```
 
 - `CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER=y`：x86_64 上 KernelSU 3.3+ 的运行时 syscall dispatcher patch 方案（否则 `init.c` 会因 `X86_FEATURE_INDIRECT_SAFE` 缺失而 `#error`）
 - 模块 vermagic 必须与内核一致：`6.6.162-openwsa+ SMP preempt mod_unload modversions`
 
-## 7. 最终产物
+## 7. 最终你会获得
 
 ```
 KernelSU/kernel/kernelsu.ko
@@ -164,6 +100,15 @@ KernelSU/kernel/kernelsu.ko
 
 `/dev/tty` 的 SELinux 标签在启动后停留为 `tmpfs`，导致 shell 域无法打开控制终端（`No controlling tty`）。
 
-- 对照实验表明：官方原版 boot、自编译 boot、自编译+导出符号 boot 均正常；仅 root 方案 patch（KernelSU / 官方 Magisk）后出现
-- 推测根因：root 方案在 init 早期替换/修改 SELinux policy，导致 ueventd 早期 setxattr 失败
-- 详细现象、日志与分析见 `reports/tty-issue.md`
+- 对照实验表明：OpenWsa 原版 boot、自编译 boot、自编译+导出符号 boot 均正常；仅 root 方案 patch（KernelSU / OpenWsa Magisk）后出现
+- 推测根因：patch root 方案在 init 早期替换/修改 SELinux policy，导致 ueventd 早期 setxattr 失败
+- 详细现象、日志与分析见 [tty-issue.md](reports/tty-issue.md)
+
+## 9. 对照表
+| boot.img状态  | `/dev/tty`'s chmod | `SELinux` 标签 | shell状态 |
+|---|---|---|---|
+| OpenWsa 原版 boot | rw-rw-rw- | u:object_r:owntty_device:s0 | 正常 |
+| 自编译([OpenWsa-Kernel](https://github.com/camarozozans/OpenWsa-Kernel)) boot | rw-rw-rw- | u:object_r:owntty_device:s0 | 正常 |
+| 自编译+导出符号([OpenWsa-Kernel-Exported](OpenWsa-Kernel-Exported)) boot | rw-rw-rw- | u:object_r:owntty_device:s0e | 正常 |
+| 自编译+导出符号+KSU patch | rw-r--r-- | u:object_r:tmpfs:s0 | 异常 |
+| OpenWsa Magisk patched boot | rw-r--r-- | u:object_r:tmpfs:s0 | 异常 |
