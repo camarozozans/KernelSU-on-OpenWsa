@@ -20,3 +20,4 @@ arch/x86/include/generated/
 KernelSU/
 android-mkbootimg/
 reports/ksud
+boot.img
