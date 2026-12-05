@@ -6,23 +6,24 @@
 |---|---|
 | 平台 | WSA（Windows Subsystem for Android），Android 15 GSI |
 | 内核 | `6.6.162-openwsa+`（android15-6.6-lts @ `824580839cbc0d47e64dd2bbdef66590a57ef92d`） |
-| 内核配置 | WSA 运行时实例提取的 `.config`（随附） |
-| 复现方案 | KernelSU LKM（本仓库构建的 `kernelsu.ko`）；官方 Magisk 构建同样复现 |
+| 内核配置 | WSA 运行时实例提取的 `.config` |
+| 复现方案 | KernelSU LKM（本仓库构建的 `kernelsu.ko`）；OpenWsa Magisk 构建同样复现 |
 | adb | Windows `adb` via WSA adb（`127.0.0.1:58526`） |
 
-## 对照实验
+## 对照表
 
-| boot 状态 | `/dev/tty` 标签 | 结果 |
-|---|---|---|
-| 官方原版 boot（bootloader 已解锁） | `u:object_r:owntty_device:s0` | 正常 |
-| 自编译 boot（6.6.162-openwsa+） | `u:object_r:owntty_device:s0` | 正常 |
-| 自编译 + 导出符号补丁 boot | `u:object_r:owntty_device:s0` | 正常 |
-| 自编译 + 导出符号 + KernelSU LKM patch | `u:object_r:tmpfs:s0` | 异常 |
-| 官方 Magisk patch（20:56 实测，MT 管理器终端） | `u:object_r:tmpfs:s0` | 异常 |
+| boot.img状态  | `/dev/tty`'s chmod | `SELinux` 标签 | shell状态 |
+|---|---|---|---|
+| OpenWsa 原版 boot(`Bootloader Locked`) | ?? | ?? | ?? |
+| OpenWsa 原版 boot(`Bootloader Unlocked`下同) | rw-rw-rw- | u:object_r:owntty_device:s0 | 正常 |
+| 自编译([OpenWsa-Kernel](https://github.com/camarozozans/OpenWsa-Kernel)) boot | rw-rw-rw- | u:object_r:owntty_device:s0 | 正常 |
+| 自编译+导出符号([OpenWsa-Kernel-Exported](OpenWsa-Kernel-Exported)) boot | rw-rw-rw- | u:object_r:owntty_device:s0e | 正常 |
+| 自编译+导出符号+KSU patch | rw-r--r-- | u:object_r:tmpfs:s0 | 异常 |
+| OpenWsa Magisk patched boot | rw-r--r-- | u:object_r:tmpfs:s0 | 异常 |
 
 > bootloader locked 状态下无法弹出 adb 授权，未能采集该状态数据。
 
-对照结论：内核本身（含导出符号补丁）与问题无关；异常仅出现在 root 方案 patch 后的 boot 上，KernelSU 与官方 Magisk 均可复现。
+对照结论：内核本身（含导出符号补丁）与问题无关；异常仅出现在 root 方案 patch 后的 boot 上，KernelSU 与 OpenWsa Magisk 均可复现。
 
 ## 现象
 
@@ -39,7 +40,7 @@
 crw-r--r-- 1 root root u:object_r:tmpfs:s0 5, 0 2026-12-05 20:56 /dev/tty
 ```
 
-3. 官方 Magisk 的 root 交互终端（MT 管理器）同样没有控制终端：
+3. OpenWsa Magisk 的 root 交互终端（MT 管理器）同样没有控制终端：
 
 ```
 bash: cannot set terminal process group (5614): Inappropriate ioctl for device
@@ -48,7 +49,7 @@ bash: no job control in this shell
 
 ## 复现步骤
 
-1. 将带 KernelSU LKM（或官方 Magisk）的 `boot.img` 刷入 WSA（bootloader 已解锁）；
+1. 将带 KernelSU LKM（或OpenWsa Magisk）的 `boot.img` 刷入 WSA（bootloader Unlocked）；
 2. 启动后执行 `adb shell` 进入交互终端；
 3. 观察 `No controlling tty` 报错，`ls -lZ /dev/tty` 显示 `tmpfs:s0`。
 
@@ -77,7 +78,3 @@ type=1400 audit(...): avc: denied { relabelfrom } for ... name="u:object_r:resto
 - `adb shell` 无 job control、无法读取 `/dev/tty`；
 - 依赖控制终端的交互程序（含 root 终端）行为异常。
 
-## 附加信息
-
-- 未导出符号列表及导出补丁见仓库 `README.md` 与 `reports/kernel-export-symbols.patch`；
-- 内核源码（`824580839...`，`fetch --depth 1`）+ 运行时提取的 `.config` 随附，可用于复现。
