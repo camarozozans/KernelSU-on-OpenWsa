@@ -21,6 +21,7 @@
 | 自编译+导出符号+KSU patch | rw-r--r-- | u:object_r:tmpfs:s0 | 异常 |
 | OpenWsa Magisk patched boot | rw-r--r-- | u:object_r:tmpfs:s0 | 异常 |
 
+> 尝试在root shell下chmod 666后回退到shell也会被拒绝
 > bootloader locked 状态下无法弹出 adb 授权，未能采集该状态数据。
 
 对照结论：内核本身（含导出符号补丁）与问题无关；异常仅出现在 root 方案 patch 后的 boot 上，KernelSU 与 OpenWsa Magisk 均可复现。
