@@ -9,4 +9,4 @@
 ## 使用
 下载[boot.img](boot.img)
 
-完整构建见 [Fullbuild.md](Fullbuild.md)
+完整构建见 [FullBuild.md](FullBuild.md)
